@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Outil QR dynamique - Boost Avis</title>
+    <style>
+      :root {
+        --ink: #111318;
+        --muted: #68707c;
+        --line: #dde3ee;
+        --paper: #f7f9fc;
+        --panel: #ffffff;
+        --blue: #4285f4;
+        --green: #34a853;
+        --red: #ea4335;
+        --yellow: #fbbc05;
+        --dark: #171b22;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background:
+          radial-gradient(circle at 12% 8%, rgba(66, 133, 244, 0.13), transparent 30%),
+          radial-gradient(circle at 90% 8%, rgba(52, 168, 83, 0.11), transparent 28%),
+          var(--paper);
+        color: var(--ink);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      button,
+      input,
+      textarea {
+        font: inherit;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .page {
+        display: grid;
+        gap: 28px;
+        grid-template-columns: minmax(0, 0.9fr) minmax(420px, 0.72fr);
+        min-height: 100vh;
+        padding: 42px;
+      }
+
+      .hero {
+        align-self: center;
+        max-width: 860px;
+      }
+
+      .eyebrow {
+        align-items: center;
+        background: #ffffff;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: var(--blue);
+        display: inline-flex;
+        font-size: 13px;
+        font-weight: 950;
+        gap: 8px;
+        margin-bottom: 24px;
+        padding: 10px 14px;
+      }
+
+      .eyebrow::before {
+        background: linear-gradient(135deg, var(--blue), var(--green));
+        border-radius: 999px;
+        content: "";
+        height: 8px;
+        width: 8px;
+      }
+
+      h1 {
+        font-size: clamp(48px, 7vw, 86px);
+        letter-spacing: 0;
+        line-height: 0.96;
+        margin: 0 0 24px;
+      }
+
+      .lead {
+        color: var(--muted);
+        font-size: 20px;
+        line-height: 1.6;
+        margin: 0 0 34px;
+        max-width: 720px;
+      }
+
+      .notice {
+        background: rgba(251, 188, 5, 0.12);
+        border: 1px solid rgba(251, 188, 5, 0.32);
+        border-radius: 22px;
+        color: #6b5210;
+        line-height: 1.5;
+        margin-top: 26px;
+        padding: 18px 20px;
+      }
+
+      .builder,
+      .preview,
+      .output,
+      .saved {
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid var(--line);
+        border-radius: 28px;
+        box-shadow: 0 24px 70px rgba(17, 19, 24, 0.08);
+      }
+
+      .builder {
+        display: grid;
+        gap: 18px;
+        padding: 26px;
+      }
+
+      label {
+        color: var(--dark);
+        display: grid;
+        font-size: 13px;
+        font-weight: 950;
+        gap: 8px;
+        text-transform: uppercase;
+      }
+
+      input,
+      textarea {
+        background: #fbfcff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        color: var(--ink);
+        min-height: 52px;
+        padding: 0 16px;
+        width: 100%;
+      }
+
+      textarea {
+        min-height: 110px;
+        padding: 14px 16px;
+        resize: vertical;
+      }
+
+      .hint {
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.4;
+        text-transform: none;
+      }
+
+      .button-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      button,
+      .button {
+        align-items: center;
+        border: 0;
+        border-radius: 14px;
+        cursor: pointer;
+        display: inline-flex;
+        font-weight: 950;
+        justify-content: center;
+        min-height: 48px;
+        padding: 0 18px;
+      }
+
+      .primary {
+        background: linear-gradient(135deg, var(--blue), var(--green));
+        color: #ffffff;
+      }
+
+      .secondary {
+        background: #edf3ff;
+        color: var(--blue);
+      }
+
+      .dark {
+        background: var(--dark);
+        color: #ffffff;
+      }
+
+      .preview {
+        align-self: center;
+        display: grid;
+        gap: 18px;
+        padding: 24px;
+      }
+
+      .qr-frame {
+        background: #ffffff;
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        display: grid;
+        min-height: 410px;
+        place-items: center;
+        padding: 24px;
+      }
+
+      .qr-frame img {
+        display: block;
+        image-rendering: pixelated;
+        max-width: 100%;
+        width: 320px;
+      }
+
+      .stable-url {
+        background: #f1f5fa;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        color: var(--dark);
+        font-size: 14px;
+        font-weight: 850;
+        line-height: 1.45;
+        overflow-wrap: anywhere;
+        padding: 16px;
+      }
+
+      .output,
+      .saved {
+        grid-column: 1 / -1;
+        padding: 24px;
+      }
+
+      .output h2,
+      .saved h2 {
+        margin: 0 0 14px;
+      }
+
+      pre {
+        background: #111318;
+        border-radius: 20px;
+        color: #e9f1ff;
+        font-size: 14px;
+        line-height: 1.5;
+        margin: 16px 0 0;
+        overflow: auto;
+        padding: 18px;
+      }
+
+      .saved-list {
+        display: grid;
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      .saved-item {
+        align-items: center;
+        background: #fbfcff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        display: grid;
+        gap: 6px;
+        grid-template-columns: minmax(160px, 0.5fr) minmax(0, 1fr);
+        padding: 14px;
+      }
+
+      .saved-item strong {
+        color: var(--dark);
+      }
+
+      .saved-item span {
+        color: var(--muted);
+        font-size: 13px;
+        overflow-wrap: anywhere;
+      }
+
+      @media (max-width: 980px) {
+        .page {
+          grid-template-columns: 1fr;
+          padding: 22px;
+        }
+
+        .preview {
+          align-self: auto;
+        }
+      }
+
+      @media (max-width: 560px) {
+        .page {
+          padding: 14px;
+        }
+
+        h1 {
+          font-size: 40px;
+        }
+
+        .builder,
+        .preview,
+        .output,
+        .saved {
+          border-radius: 22px;
+          padding: 18px;
+        }
+
+        .saved-item {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <section class="hero">
+        <p class="eyebrow">QR code dynamique</p>
+        <h1>Un QR imprimé, un lien modifiable.</h1>
+        <p class="lead">
+          Le QR code pointe vers une URL stable de ton site. Ensuite, tu changes
+          la destination dans <strong>qr-links.json</strong>, et le QR deja imprime
+          continue de fonctionner.
+        </p>
+
+        <form class="builder" id="qrForm">
+          <label>
+            Domaine de redirection
+            <input id="baseUrl" type="url" value="https://boulangerieavisclient.vercel.app/go.html" />
+            <span class="hint">C'est l'URL stable imprimee dans le QR. Elle ne change pas.</span>
+          </label>
+
+          <label>
+            Identifiant du QR
+            <input id="qrId" type="text" value="maison-verte" />
+            <span class="hint">Exemple : boulangerie-martin, garage-du-centre, maison-verte.</span>
+          </label>
+
+          <label>
+            Nom du commerce
+            <input id="businessName" type="text" value="Maison Verte" />
+          </label>
+
+          <label>
+            Lien final modifiable
+            <input id="targetUrl" type="url" value="https://www.google.com/search?q=Maison+Verte+avis+Google" />
+            <span class="hint">C'est ce lien que tu pourras changer plus tard sans changer le QR.</span>
+          </label>
+
+          <div class="button-row">
+            <button class="primary" type="submit">Generer le QR</button>
+            <button class="secondary" id="saveButton" type="button">Ajouter a la liste</button>
+            <button class="dark" id="exportButton" type="button">Exporter qr-links.json</button>
+          </div>
+        </form>
+
+        <p class="notice">
+          Important : si tu imprimes un QR qui pointe directement vers Google, tu
+          ne pourras pas changer le lien apres. Il faut imprimer le QR de l'URL
+          stable affichee ici.
+        </p>
+      </section>
+
+      <aside class="preview" aria-label="Apercu QR code">
+        <div class="qr-frame">
+          <img id="qrImage" alt="QR code dynamique" />
+        </div>
+        <div class="stable-url" id="stableUrl"></div>
+        <div class="button-row">
+          <a class="button primary" id="downloadPng" href="#" target="_blank" rel="noreferrer">Ouvrir PNG</a>
+          <a class="button secondary" id="downloadSvg" href="#" target="_blank" rel="noreferrer">Ouvrir SVG</a>
+          <button class="dark" id="copyUrl" type="button">Copier l'URL stable</button>
+        </div>
+      </aside>
+
+      <section class="output">
+        <h2>Entrée à mettre dans qr-links.json</h2>
+        <p class="lead">
+          Pour changer le lien plus tard, garde le même identifiant et remplace
+          seulement la valeur <strong>target</strong>.
+        </p>
+        <pre id="jsonPreview"></pre>
+      </section>
+
+      <section class="saved">
+        <h2>Liste des QR préparés</h2>
+        <p class="lead">Ajoute plusieurs commerces, puis exporte le fichier complet.</p>
+        <div class="saved-list" id="savedList"></div>
+      </section>
+    </main>
+
+    <script>
+      const form = document.querySelector("#qrForm");
+      const baseUrlInput = document.querySelector("#baseUrl");
+      const qrIdInput = document.querySelector("#qrId");
+      const businessNameInput = document.querySelector("#businessName");
+      const targetUrlInput = document.querySelector("#targetUrl");
+      const stableUrlEl = document.querySelector("#stableUrl");
+      const qrImage = document.querySelector("#qrImage");
+      const downloadPng = document.querySelector("#downloadPng");
+      const downloadSvg = document.querySelector("#downloadSvg");
+      const copyUrl = document.querySelector("#copyUrl");
+      const jsonPreview = document.querySelector("#jsonPreview");
+      const saveButton = document.querySelector("#saveButton");
+      const exportButton = document.querySelector("#exportButton");
+      const savedList = document.querySelector("#savedList");
+
+      const today = new Date().toISOString().slice(0, 10);
+      let savedLinks = JSON.parse(localStorage.getItem("boostAvisQrLinks") || "{}");
+
+      function slugify(value) {
+        return value
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "");
+      }
+
+      function getStableUrl() {
+        const base = baseUrlInput.value.trim() || "https://boulangerieavisclient.vercel.app/go.html";
+        const id = slugify(qrIdInput.value || businessNameInput.value || "commerce-test");
+        qrIdInput.value = id;
+
+        const url = new URL(base);
+        url.searchParams.set("id", id);
+        return url.toString();
+      }
+
+      function getEntry() {
+        const id = slugify(qrIdInput.value || businessNameInput.value || "commerce-test");
+        return {
+          id,
+          item: {
+            name: businessNameInput.value.trim() || id,
+            target: targetUrlInput.value.trim(),
+            updatedAt: today,
+          },
+        };
+      }
+
+      function updatePreview() {
+        const stableUrl = getStableUrl();
+        const { id, item } = getEntry();
+
+        stableUrlEl.textContent = stableUrl;
+        jsonPreview.textContent = JSON.stringify({ [id]: item }, null, 2);
+
+        const encoded = encodeURIComponent(stableUrl);
+        const pngUrl = `https://api.qrserver.com/v1/create-qr-code/?size=1200x1200&margin=24&data=${encoded}`;
+        const svgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=1200x1200&format=svg&margin=24&data=${encoded}`;
+
+        qrImage.src = pngUrl;
+        downloadPng.href = pngUrl;
+        downloadSvg.href = svgUrl;
+      }
+
+      function renderSaved() {
+        const entries = Object.entries(savedLinks);
+
+        if (entries.length === 0) {
+          savedList.innerHTML = '<p class="hint">Aucun QR sauvegarde pour le moment.</p>';
+          return;
+        }
+
+        savedList.innerHTML = entries
+          .map(([id, item]) => `
+            <div class="saved-item">
+              <strong>${id}<br><span>${item.name || ""}</span></strong>
+              <span>${item.target || item}</span>
+            </div>
+          `)
+          .join("");
+      }
+
+      function saveCurrent() {
+        const { id, item } = getEntry();
+        savedLinks[id] = item;
+        localStorage.setItem("boostAvisQrLinks", JSON.stringify(savedLinks));
+        renderSaved();
+      }
+
+      function exportLinks() {
+        saveCurrent();
+        const blob = new Blob([JSON.stringify(savedLinks, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "qr-links.json";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        updatePreview();
+      });
+
+      [baseUrlInput, qrIdInput, businessNameInput, targetUrlInput].forEach((input) => {
+        input.addEventListener("input", updatePreview);
+      });
+
+      saveButton.addEventListener("click", saveCurrent);
+      exportButton.addEventListener("click", exportLinks);
+
+      copyUrl.addEventListener("click", async () => {
+        await navigator.clipboard.writeText(stableUrlEl.textContent);
+        copyUrl.textContent = "URL copiee";
+        setTimeout(() => {
+          copyUrl.textContent = "Copier l'URL stable";
+        }, 1400);
+      });
+
+      updatePreview();
+      renderSaved();
+    </script>
+  </body>
+</html>
